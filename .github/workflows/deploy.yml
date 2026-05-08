@@ -1,8 +1,11 @@
-name: Deploy to Cloudflare Pages
+name: Build & Deploy to shega.buzz
 
 on:
   push:
     branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   deploy:
@@ -21,9 +24,15 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
+      - name: Add .nojekyll & CNAME
+        run: |
+          touch out/.nojekyll
+          echo "shega.buzz" > out/CNAME
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: bbfb5fd45c1b1ab011a62352ab9a243a
-          command: pages deploy out --project-name=shega-portfolio --commit-dirty=true
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          force_orphan: true
+          cname: shega.buzz
